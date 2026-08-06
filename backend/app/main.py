@@ -26,9 +26,13 @@ setup_logging()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db()
-    yield
+    try:
+        init_db()
+        print("✅ Database initialized successfully")
+    except Exception as e:
+        print(f"⚠️ Database unavailable. Starting without database. Error: {e}")
 
+    yield
 
 app = FastAPI(
     lifespan=lifespan
