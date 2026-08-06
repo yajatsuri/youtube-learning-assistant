@@ -3,8 +3,6 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database.init_db import init_db
-
 from app.middleware.logging_middleware import (
     logging_middleware
 )
@@ -26,13 +24,9 @@ setup_logging()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    try:
-        init_db()
-        print("✅ Database initialized successfully")
-    except Exception as e:
-        print(f"⚠️ Database unavailable. Starting without database. Error: {e}")
-
+    # No database initialization
     yield
+
 
 app = FastAPI(
     lifespan=lifespan
