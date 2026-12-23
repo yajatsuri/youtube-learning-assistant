@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from alembic import context
 from app.core.config import settings
 from app.db.base import Base
-from app.models import TranscriptSegment, Video  # noqa: F401  (register tables)
+from app.models import Chunk, TranscriptSegment, Video  # noqa: F401  (register tables)
 
 if context.config.config_file_name:
     fileConfig(context.config.config_file_name, disable_existing_loggers=False)

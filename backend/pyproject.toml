@@ -7,6 +7,7 @@ dependencies = [
     "alembic",
     "fastapi",
     "httpx",
+    "pgvector",
     "psycopg[binary]",
     "pydantic-settings",
     "sqlalchemy>=2",
@@ -15,6 +16,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["mypy", "pytest", "ruff"]
+# Local embedding model (pulls in PyTorch, so it is a large download).
+embed = ["sentence-transformers"]
+# Only for comparing against Gemini embeddings.
+bench = ["google-genai"]
 
 [build-system]
 requires = ["setuptools>=69"]
@@ -32,6 +37,11 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 [tool.mypy]
 strict = true
 files = ["app", "scripts", "tests", "alembic"]
+
+[[tool.mypy.overrides]]
+module = ["sentence_transformers.*", "pgvector.*", "google.genai.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

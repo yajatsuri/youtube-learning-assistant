@@ -1,36 +1,12 @@
-"""Integration tests: need a real Postgres, set TEST_DATABASE_URL to run them."""
+"""Integration tests: see the session fixture in conftest.py."""
 
-import os
-from collections.abc import Iterator
-
-import pytest
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.base import Base
 from app.ingestion.pipeline import IngestResult, ingest_video
 from app.ingestion.srt import Segment
 from app.models import TranscriptSegment, Video
-
-URL = os.getenv("TEST_DATABASE_URL")
-pytestmark = pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL not set")
-
-
-@pytest.fixture
-def session() -> Iterator[Session]:
-    assert URL
-    engine = create_engine(URL)
-    with engine.connect() as connection:
-        # Everything, including table creation, is rolled back afterwards.
-        # A temporary schema keeps the tests away from real data.
-        transaction = connection.begin()
-        connection.exec_driver_sql("CREATE SCHEMA pytest_tmp")
-        connection.exec_driver_sql("SET LOCAL search_path TO pytest_tmp")
-        Base.metadata.create_all(connection, checkfirst=False)
-        with Session(bind=connection) as db:
-            yield db
-        transaction.rollback()
-    engine.dispose()
 
 
 def run(db: Session, segments: list[Segment], title: str = "T") -> IngestResult:
