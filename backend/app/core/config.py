@@ -11,8 +11,8 @@ class Settings(BaseSettings):
     llm_timeout_sec: float = 30.0
     retrieval_k: int = 5
     # If the best chunk scores below this, refuse without calling the LLM.
-    # Provisional until checked with scripts/calibrate.py.
-    min_score: float = 0.55
+    # Calibrated: unrelated questions scored up to 0.60, covered ones from 0.75.
+    min_score: float = 0.65
 
 
 settings = Settings()
