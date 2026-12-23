@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic",
     "fastapi",
+    "google-genai",
     "httpx",
     "pgvector",
     "psycopg[binary]",
@@ -18,8 +19,6 @@ dependencies = [
 dev = ["mypy", "pytest", "ruff"]
 # Local embedding model (pulls in PyTorch, so it is a large download).
 embed = ["sentence-transformers"]
-# Only for comparing against Gemini embeddings.
-bench = ["google-genai"]
 
 [build-system]
 requires = ["setuptools>=69"]

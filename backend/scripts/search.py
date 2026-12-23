@@ -7,6 +7,7 @@ import argparse
 
 from app.core.config import settings
 from app.db.session import SessionLocal
+from app.qa.timestamps import clock, youtube_url
 from app.retrieval.embeddings import LocalEmbedder
 from app.retrieval.search import search
 
@@ -22,9 +23,8 @@ def main() -> None:
     with SessionLocal() as session:
         hits = search(session, embedder, args.query, args.k, args.video)
     for hit in hits:
-        second = int(hit.start_sec)
-        print(f"\n{hit.score:.3f}  {hit.title}  {second // 60}:{second % 60:02d}")
-        print(f"       https://youtu.be/{hit.youtube_id}?t={second}")
+        print(f"\n{hit.score:.3f}  {hit.title}  {clock(hit.start_sec)}")
+        print(f"       {youtube_url(hit.youtube_id, hit.start_sec)}")
         print(f"       {hit.text[:200]}...")
 
 
