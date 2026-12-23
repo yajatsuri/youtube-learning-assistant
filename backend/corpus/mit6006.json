@@ -1,0 +1,19 @@
+{
+  "course": "MIT 6.006 Introduction to Algorithms, Spring 2020",
+  "source": "mit_ocw",
+  "caption_quality": "human",
+  "license": "CC BY-NC-SA 4.0",
+  "base_url": "https://archive.org/download/MIT6.006S20/",
+  "lectures": [
+    {"number": 1, "youtube_id": "ZA-tUyM_y7s", "file": "MIT6_006S20_02_04_Lecture_1_300k.srt", "title": "Lecture 1: Algorithms and Computation"},
+    {"number": 2, "youtube_id": "CHhwJjR0mZA", "file": "MIT6_006S20_02_06_Lecture_2_300k.srt", "title": "Lecture 2: Data Structures and Dynamic Arrays"},
+    {"number": 3, "youtube_id": "oS9aPzUNG-s", "file": "MIT6_006S20_02_11_Lecture_3_300k.srt", "title": "Lecture 3: Sets and Sorting"},
+    {"number": 4, "youtube_id": "Nu8YGneFCWE", "file": "MIT6_006S20_02_13_Lecture_4_300k.srt", "title": "Lecture 4: Hashing"},
+    {"number": 5, "youtube_id": "yndgIDO0zQQ", "file": "MIT6_006S20_02_20_Lecture_5_300k.srt", "title": "Lecture 5: Linear Sorting"},
+    {"number": 6, "youtube_id": "76dhtgZt38A", "file": "MIT6_006S20_02_25_Lecture_6_300k.srt", "title": "Lecture 6: Binary Trees, Part 1"},
+    {"number": 7, "youtube_id": "U1JYwHcFfso", "file": "MIT6_006S20_02_27_Lecture_7_300k.srt", "title": "Lecture 7: Binary Trees, Part 2: AVL"},
+    {"number": 8, "youtube_id": "Xnpo1atN-Iw", "file": "MIT6_006S20_03_03_Lecture_8_300k.srt", "title": "Lecture 8: Binary Heaps"},
+    {"number": 9, "youtube_id": "oFVYVzlvk9c", "file": "MIT6_006S20_03_05_Lecture_9_300k.srt", "title": "Lecture 9: Breadth-First Search"},
+    {"number": 10, "youtube_id": "IBfWDYSffUU", "file": "MIT6_006S20_03_10_Lecture_10_300k.srt", "title": "Lecture 10: Depth-First Search"}
+  ]
+}

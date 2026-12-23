@@ -1,62 +1,12 @@
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 
-from app.middleware.logging_middleware import (
-    logging_middleware
-)
-
-from app.exceptions.handlers import (
-    register_exception_handlers
-)
-
-from app.core.logger import (
-    setup_logging
-)
-
-from app.routes.youtube import (
-    router as youtube_router
-)
+from app.core.logging import setup_logging
 
 setup_logging()
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # No database initialization
-    yield
+app = FastAPI(title="6.006 Lecture Q&A")
 
 
-app = FastAPI(
-    lifespan=lifespan
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "https://youtube-learning-assistant-frontend-c92b.onrender.com",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-app.middleware("http")(
-    logging_middleware
-)
-
-register_exception_handlers(app)
-
-
-@app.get("/")
-def home():
-    return {
-        "message": "YouTube Learning Assistant API"
-    }
-
-
-app.include_router(
-    youtube_router
-)
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}

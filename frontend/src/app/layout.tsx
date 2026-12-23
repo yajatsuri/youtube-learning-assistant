@@ -11,9 +11,9 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-export const metadata = {
-  title: "LearnTube | AI YouTube Learning Assistant",
-  description: "Generate AI summaries, detailed notes, and key takeaways from YouTube videos.",
+export const metadata: Metadata = {
+  title: "6.006 Lecture Q&A",
+  description: "Questions about MIT 6.006 lectures, answered with video timestamps.",
 };
 export default function RootLayout({
   children,
