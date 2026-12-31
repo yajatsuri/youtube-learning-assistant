@@ -13,3 +13,5 @@ node_modules/
 .venv/
 .DS_Store
 backend/evals/my_video_cases.json
+
+backend/evals/my_*.json

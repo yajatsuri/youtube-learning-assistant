@@ -14,11 +14,12 @@ def main():
     answerable = [case for case in data["cases"] if case["expected_chunk_ids"]]
     unanswerable = [case for case in data["cases"] if not case["expected_chunk_ids"]]
     hits_at_3 = 0
+    hits_at_5 = 0
     reciprocal_ranks = []
     abstained = 0
 
     for case in data["cases"]:
-        results = retrieve_chunks(case["question"], chunks, limit=3)
+        results = retrieve_chunks(case["question"], chunks, limit=5)
         returned_ids = [chunk["chunk_id"] for chunk in results]
         expected_ids = set(case["expected_chunk_ids"])
         if expected_ids:
@@ -27,7 +28,8 @@ def main():
                  if chunk_id in expected_ids),
                 None,
             )
-            hits_at_3 += rank is not None
+            hits_at_3 += rank is not None and rank <= 3
+            hits_at_5 += rank is not None
             reciprocal_ranks.append(1 / rank if rank else 0)
             result = f"rank={rank or 'miss'}"
         else:
@@ -39,6 +41,7 @@ def main():
     mrr = sum(reciprocal_ranks) / len(reciprocal_ranks) if reciprocal_ranks else 0
     abstention_rate = abstained / len(unanswerable) if unanswerable else 0
     print(f"\nRecall@3: {hits_at_3}/{len(answerable)} = {hit_rate:.0%}")
+    print(f"Recall@5: {hits_at_5}/{len(answerable)}")
     print(f"MRR: {mrr:.3f}")
     print(f"No-answer abstention: {abstained}/{len(unanswerable)} = {abstention_rate:.0%}")
 
