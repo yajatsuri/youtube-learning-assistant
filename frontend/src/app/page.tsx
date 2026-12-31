@@ -1,99 +1,133 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import SearchSection from "@/components/SearchSection";
 import FeatureCards from "@/components/FeatureCards";
-import Results from "@/components/Results";
+import Results, { Notes, QA } from "@/components/Results";
+
+// Everything on screen belongs to exactly one video.
+type Session = {
+  videoId: string;
+  videoUrl: string;
+  notes: Notes | null;
+  qa: QA[];
+};
+
+// Lets two links to the same video count as the same video.
+// The backend still does the real URL validation.
+function videoKey(input: string): string {
+  const raw = input.trim();
+  try {
+    const url = new URL(raw.includes("://") ? raw : `https://${raw}`);
+    return url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).pop() || raw;
+  } catch {
+    return raw;
+  }
+}
+
+async function postJson(path: string, body: object) {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    let message = text;
+    try {
+      const data = JSON.parse(text);
+      message = data.error || data.detail || text;
+    } catch {}
+    throw new Error(typeof message === "string" ? message : text);
+  }
+  return JSON.parse(text);
+}
 
 export default function Home() {
 
   const [youtubeUrl, setYoutubeUrl] = useState("");
-
-  const [response, setResponse] = useState<any>(null);
-
+  const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(false);
   const [question, setQuestion] = useState("");
   const [askLoading, setAskLoading] = useState(false);
-  const [answer, setAnswer] = useState<any>(null);
+  const activeVideo = useRef("");
+
+  const busy = loading || askLoading;
+
+  // Returns false if the request should not be sent.
+  function canUseVideo(videoId: string) {
+    if (busy && videoId !== activeVideo.current) {
+      alert("Please wait for the current request to finish before changing videos.");
+      return false;
+    }
+    if (
+      session &&
+      session.videoId !== videoId &&
+      !confirm("This is a different video. The current notes and answers will be cleared. Continue?")
+    ) {
+      return false;
+    }
+    activeVideo.current = videoId;
+    return true;
+  }
+
+  function updateSession(videoId: string, videoUrl: string, change: (s: Session) => Session) {
+    setSession((previous) =>
+      change(
+        previous && previous.videoId === videoId
+          ? previous
+          : { videoId, videoUrl, notes: null, qa: [] }
+      )
+    );
+  }
 
   async function generateNotes() {
+    const url = youtubeUrl.trim();
+    const videoId = videoKey(url);
+    if (!url || !canUseVideo(videoId)) return;
 
     try {
-
       setLoading(true);
-
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/generate-notes`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            youtube_url: youtubeUrl,
-          }),
-        }
-      );
-
-      const text = await res.text();
-
-      if (!res.ok) {
-        throw new Error(
-          `Backend Error ${res.status}: ${text}`
-        );
-      }
-
-      setResponse(
-        JSON.parse(text)
-      );
-
+      const notes: Notes = await postJson("/generate-notes", { youtube_url: url });
+      updateSession(videoId, url, (s) => ({ ...s, notes }));
     } catch (err) {
-
-      alert(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong."
-      );
-
+      alert(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
-
       setLoading(false);
-
     }
-
   }
 
   async function askAboutVideo() {
-    if (!youtubeUrl.trim() || !question.trim()) return;
+    const url = youtubeUrl.trim();
+    const asked = question.trim();
+    const videoId = videoKey(url);
+    if (!url || !asked || askLoading || !canUseVideo(videoId)) return;
 
     try {
       setAskLoading(true);
-      setAnswer(null);
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/ask`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            youtube_url: youtubeUrl,
-            question,
-          }),
-        }
-      );
-
-      const text = await res.text();
-      if (!res.ok) {
-        throw new Error(`Backend Error ${res.status}: ${text}`);
-      }
-      setAnswer(JSON.parse(text));
+      const data = await postJson("/ask", { youtube_url: url, question: asked });
+      const item: QA = { question: asked, answer: data.answer, sources: data.sources ?? [] };
+      updateSession(videoId, url, (s) => ({ ...s, qa: [...s.qa, item] }));
+      // Empty the box for the next question, unless the user already typed a new one.
+      setQuestion((current) => (current.trim() === asked ? "" : current));
     } catch (err) {
       alert(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setAskLoading(false);
     }
+  }
+
+  function newVideo() {
+    if (session && !confirm("Clear the current notes and answers? Download the PDF first if you need them.")) {
+      return;
+    }
+    setSession(null);
+    setYoutubeUrl("");
+    setQuestion("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
@@ -111,12 +145,62 @@ export default function Home() {
         loading={loading}
       />
 
-      <section className="max-w-5xl mx-auto px-6 pb-12">
+      <section className="max-w-5xl mx-auto px-6 py-8">
         <div className="rounded-3xl border border-zinc-800 bg-zinc-900/40 p-8">
-          <h2 className="text-2xl font-bold mb-2">Ask about this video</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+            <h2 className="text-2xl font-bold">Ask about this video</h2>
+            {(session || youtubeUrl) && (
+              <button
+                type="button"
+                onClick={newVideo}
+                disabled={busy}
+                className="rounded-xl border border-zinc-700 px-4 py-2 font-semibold hover:bg-zinc-800 disabled:opacity-50"
+              >
+                + New video
+              </button>
+            )}
+          </div>
           <p className="text-zinc-400 mb-5">
             Answers use retrieved transcript passages and include timestamps.
           </p>
+
+          {session && session.qa.length > 0 && (
+            <div className="mb-7 space-y-6">
+              {session.qa.map((item, index) => (
+                <div key={index} className="rounded-2xl bg-zinc-950/70 p-5">
+                  <h3 className="font-semibold mb-2">{item.question}</h3>
+                  <p className="whitespace-pre-wrap leading-7 text-zinc-300">
+                    {item.answer.replace(/\*\*/g, "")}
+                  </p>
+                  {item.sources.length > 0 && !/couldn.t find/i.test(item.answer) && (
+                    <details className="mt-3">
+                      <summary className="cursor-pointer text-blue-300">Retrieved passages</summary>
+                      <ul className="mt-3 space-y-3">
+                        {item.sources.map((source, i) => {
+                          const seconds = Math.floor((source.start_ms || 0) / 1000);
+                          const timestamp = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+                          return (
+                            <li key={i} className="text-zinc-300">
+                              <a
+                                className="text-blue-300 hover:underline"
+                                href={`https://youtu.be/${session.videoId}?t=${seconds}`}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {timestamp} ↗
+                              </a>
+                              <p className="mt-1">{source.text}</p>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </details>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
           <form
             className="flex flex-col sm:flex-row gap-3"
             onSubmit={(event) => {
@@ -127,7 +211,7 @@ export default function Home() {
             <input
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
-              placeholder="What does the speaker say about…?"
+              placeholder={session?.qa.length ? "Ask another question…" : "What does the speaker say about…?"}
               aria-label="Question about the video"
               className="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-white"
             />
@@ -139,49 +223,24 @@ export default function Home() {
               {askLoading ? "Searching transcript…" : "Ask"}
             </button>
           </form>
-
-          {answer && (
-            <div className="mt-7 space-y-5">
-              <div>
-                <h3 className="font-semibold mb-2">Answer</h3>
-                <p className="whitespace-pre-wrap leading-7 text-zinc-300">
-                  {answer.answer}
-                </p>
-              </div>
-                {answer.sources?.length > 0 && !/couldn.t find/i.test(answer.answer) && (
-                <div>
-                  <h3 className="font-semibold mb-2">Retrieved passages</h3>
-                  <ul className="space-y-3">
-                    {answer.sources.map((source: any, index: number) => {
-                      const totalSeconds = Math.floor((source.start_ms || 0) / 1000);
-                      const timestamp = `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, "0")}`;
-                      const sourceUrl = `${youtubeUrl}${youtubeUrl.includes("?") ? "&" : "?"}t=${totalSeconds}s`;
-                      return (
-                        <li key={`${source.start_ms}-${index}`} className="rounded-xl bg-zinc-950/70 p-4 text-zinc-300">
-                          <a className="text-blue-300 hover:underline" href={sourceUrl} target="_blank" rel="noreferrer">
-                            {timestamp} ↗
-                          </a>
-                          <p className="mt-2">{source.text}</p>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </section>
 
-      {!response && (
+      {!session && (
 
         <FeatureCards />
 
       )}
 
-      <Results
-        response={response}
-      />
+      {session && (
+
+        <Results
+          notes={session.notes}
+          qa={session.qa}
+          videoUrl={session.videoUrl}
+        />
+
+      )}
 
     </main>
 
