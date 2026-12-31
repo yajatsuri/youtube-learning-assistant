@@ -98,53 +98,30 @@ def generate_notes(
 
     chain = prompt | llm
 
-    try:
+    for attempt in (1, 2):
+        logger.info("Generating notes using LLM (attempt %s)", attempt)
+        try:
+            response = chain.invoke({"transcript": transcript})
+        except Exception:
+            logger.exception("LLM request failed")
+            raise LLMGenerationError("The AI service request failed. Please try again later.")
 
-        logger.info(
-            "Generating notes using LLM"
-        )
+        try:
+            content = response.content
+            if not isinstance(content, str):
+                raise ValueError("reply is not text")
+            notes = json.loads(content[content.find("{"):content.rfind("}") + 1])
+            if not (
+                isinstance(notes.get("executive_summary"), str)
+                and isinstance(notes.get("detailed_notes"), str)
+                and isinstance(notes.get("key_takeaways"), list)
+            ):
+                raise ValueError("reply is missing fields")
+            return notes
+        except ValueError as e:
+            logger.warning("Bad notes reply: %s. It began: %r", e, str(response.content)[:200])
 
-        response = chain.invoke(
-            {
-                "transcript": transcript
-            }
-        )
-
-        logger.info(
-            "LLM response received successfully"
-        )
-
-        if isinstance(response.content, dict):
-            return response.content
-
-        if isinstance(response.content, list):
-            return {
-                "executive_summary": "Response returned as list",
-                "detailed_notes": str(response.content),
-                "key_takeaways": []
-            }
-
-        cleaned_response = response.content.strip()
-
-        start = cleaned_response.find("{")
-        end = cleaned_response.rfind("}")
-        cleaned_response = cleaned_response[start:end + 1]
-
-        notes = json.loads(
-            cleaned_response
-        )
-
-        return notes
-
-    except Exception as e:
-
-        logger.exception(
-            "LLM generation failed"
-        )
-
-        raise LLMGenerationError(
-            f"LLM generation failed: {str(e)}"
-        )
+    raise LLMGenerationError("The AI model gave an unreadable reply twice. Please try again.")
 
 
 def answer_transcript_question(question: str, segments: list[dict]):
