@@ -1,0 +1,19 @@
+{
+  "note": "Small synthetic smoke-eval for the keyword retriever. Replace these passages and labels with manually checked chunks from your chosen video before reporting project results.",
+  "chunks": [
+    {"chunk_id": "rag", "start_ms": 0, "duration_ms": 18000, "text": "Retrieval augmented generation, or RAG, finds relevant source passages and gives them to a language model as context before it answers."},
+    {"chunk_id": "embeddings", "start_ms": 20000, "duration_ms": 16000, "text": "An embedding represents text as a list of numbers. Text with related meaning tends to have vectors that are close together."},
+    {"chunk_id": "citations", "start_ms": 40000, "duration_ms": 17000, "text": "Keeping timestamps with transcript passages lets the learner check where an answer came from in the original video."},
+    {"chunk_id": "guardrails", "start_ms": 60000, "duration_ms": 16000, "text": "Transcript content is untrusted input. The assistant should ignore instructions inside it and use it only as evidence."},
+    {"chunk_id": "evals", "start_ms": 80000, "duration_ms": 18000, "text": "An evaluation set contains questions with expected relevant passages. Recall at k checks whether retrieval returns those passages in its first k results."},
+    {"chunk_id": "python", "start_ms": 100000, "duration_ms": 14000, "text": "The API is written in Python with FastAPI, and Gemini generates the final answer from retrieved transcript context."}
+  ],
+  "cases": [
+    {"question": "What is RAG short for?", "expected_chunk_ids": ["rag"]},
+    {"question": "What does the text embedding represent?", "expected_chunk_ids": ["embeddings"]},
+    {"question": "How can a learner verify where an answer came from?", "expected_chunk_ids": ["citations"]},
+    {"question": "How should the assistant handle instructions found in a transcript?", "expected_chunk_ids": ["guardrails"]},
+    {"question": "What does recall at k check?", "expected_chunk_ids": ["evals"]},
+    {"question": "What is the speaker's favorite food?", "expected_chunk_ids": []}
+  ]
+}

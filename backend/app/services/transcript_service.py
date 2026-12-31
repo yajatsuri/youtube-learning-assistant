@@ -34,7 +34,7 @@ def extract_video_id(url: str):
     return match.group(1)
 
 
-def get_transcript(youtube_url: str):
+def get_transcript(youtube_url: str, with_timestamps: bool = False):
 
     logger.info(
         "Fetching transcript from Supadata"
@@ -49,7 +49,9 @@ def get_transcript(youtube_url: str):
             },
             params={
                 "url": youtube_url,
-                "text": "true"
+                # Supadata returns timestamped segment objects when text=false.
+                # Keep plain text as the default for the existing summary flow.
+                "text": "false" if with_timestamps else "true"
             },
             timeout=60
         )
@@ -64,6 +66,29 @@ def get_transcript(youtube_url: str):
             raise TranscriptUnavailableError(
                 "Transcript not found."
             )
+
+        if with_timestamps:
+            if not isinstance(transcript, list):
+                raise TranscriptUnavailableError(
+                    "Supadata did not return timestamped transcript segments."
+                )
+
+            segments = [
+                {
+                    "text": item.get("text", "").strip(),
+                    "start_ms": item.get("offset"),
+                    "duration_ms": item.get("duration"),
+                }
+                for item in transcript
+                if isinstance(item, dict) and item.get("text", "").strip()
+            ]
+
+            if not segments:
+                raise TranscriptUnavailableError(
+                    "Transcript did not contain any usable segments."
+                )
+
+            return segments
 
         return transcript
 

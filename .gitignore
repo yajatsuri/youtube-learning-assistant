@@ -9,3 +9,7 @@ backend/venv/
 frontend/.next/
 
 node_modules/
+
+.venv/
+.DS_Store
+backend/evals/my_video_cases.json

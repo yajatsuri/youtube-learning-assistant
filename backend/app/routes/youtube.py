@@ -7,7 +7,9 @@ from app.schemas.notes_schema import (
 )
 
 from app.schemas.video_schema import (
-    VideoRequest
+    VideoRequest,
+    AskRequest,
+    AskResponse,
 )
 
 from app.schemas.error_schema import (
@@ -15,10 +17,18 @@ from app.schemas.error_schema import (
 )
 
 from app.services.notes_service import (
-    generate_video_notes
+    generate_video_notes,
+    answer_video_question,
 )
 
 router = APIRouter()
+
+
+@router.post("/ask", response_model=AskResponse)
+def ask_about_video(request: AskRequest):
+    if not request.question.strip():
+        raise HTTPException(status_code=400, detail="Question cannot be empty")
+    return answer_video_question(request.youtube_url, request.question.strip())
 
 
 @router.post(

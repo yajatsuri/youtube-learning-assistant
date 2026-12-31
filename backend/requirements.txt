@@ -1,3 +1,7 @@
+langchain-openai==1.8.11
+openai==3.77.0
+openai-whisper==20250625
+tiktoken==0.14.0
 annotated-doc==0.0.4
 annotated-types==0.7.0
 anyio==4.14.0
@@ -55,3 +59,4 @@ xxhash==3.7.0
 zstandard==0.25.0
 openai-whisper
 python-multipart
+fastembed==0.10.1
