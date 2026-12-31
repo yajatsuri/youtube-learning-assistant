@@ -1,45 +1,25 @@
 """MCP server: search a YouTube video's transcript. Makes no LLM calls."""
 
-import re
 from functools import lru_cache
 from typing import Any
-from urllib.parse import parse_qs, urlparse
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
-from app.exceptions.custom_exceptions import TranscriptUnavailableError
+from app.exceptions.custom_exceptions import InvalidYoutubeUrlError, TranscriptUnavailableError
 from app.services.retrieval_service import make_chunks, retrieve_chunks
-from app.services.transcript_service import get_transcript
+from app.services.transcript_service import extract_video_id, get_transcript
 
-YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com"}
 MAX_QUESTION_CHARS = 500
 
 mcp = MCPServer("youtube-learning-assistant")
 
 
 def parse_video_id(url: str) -> str:
-    """Accept only real YouTube links and return the 11-character video ID."""
     try:
-        parsed = urlparse(url.strip())
-        host = (parsed.hostname or "").lower()
-    except ValueError:
-        raise ToolError("That is not a valid URL.")
-
-    parts = parsed.path.strip("/").split("/")
-    video_id = ""
-    if parsed.scheme in ("http", "https"):
-        if host == "youtu.be":
-            video_id = parts[0]
-        elif host in YOUTUBE_HOSTS:
-            if parsed.path == "/watch":
-                video_id = parse_qs(parsed.query).get("v", [""])[0]
-            elif len(parts) == 2 and parts[0] in ("shorts", "embed", "live"):
-                video_id = parts[1]
-
-    if not re.fullmatch(r"[0-9A-Za-z_-]{11}", video_id):
+        return extract_video_id(url)
+    except InvalidYoutubeUrlError:
         raise ToolError("Please give a YouTube video link, such as https://youtu.be/<video id>.")
-    return video_id
 
 
 @lru_cache(maxsize=32)

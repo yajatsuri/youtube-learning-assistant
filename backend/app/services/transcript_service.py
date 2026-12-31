@@ -1,6 +1,7 @@
 import os
 import re
 import logging
+from urllib.parse import parse_qs, urlparse
 
 import requests
 from dotenv import load_dotenv
@@ -17,21 +18,37 @@ logger = logging.getLogger(__name__)
 SUPADATA_API_KEY = os.getenv("SUPADATA_API_KEY")
 
 
-def extract_video_id(url: str):
+YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"}
 
+
+def extract_video_id(url: str):
+    """Accept only real YouTube links and return the 11-character video ID."""
     logger.info("Extracting video ID from URL")
 
-    pattern = r"(?:v=|\/)([0-9A-Za-z_-]{11})"
+    url = url.strip()
+    if "://" not in url:
+        url = "https://" + url
 
-    match = re.search(pattern, url)
+    try:
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").lower()
+    except ValueError:
+        raise InvalidYoutubeUrlError("Invalid YouTube URL")
 
-    if not match:
+    parts = parsed.path.strip("/").split("/")
+    video_id = ""
+    if parsed.scheme in ("http", "https"):
+        if host == "youtu.be":
+            video_id = parts[0]
+        elif host in YOUTUBE_HOSTS:
+            if parsed.path == "/watch":
+                video_id = parse_qs(parsed.query).get("v", [""])[0]
+            elif len(parts) == 2 and parts[0] in ("shorts", "embed", "live"):
+                video_id = parts[1]
 
-        raise InvalidYoutubeUrlError(
-            "Invalid YouTube URL"
-        )
-
-    return match.group(1)
+    if not re.fullmatch(r"[0-9A-Za-z_-]{11}", video_id):
+        raise InvalidYoutubeUrlError("Invalid YouTube URL")
+    return video_id
 
 
 def get_transcript(youtube_url: str, with_timestamps: bool = False):

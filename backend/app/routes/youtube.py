@@ -1,4 +1,3 @@
-import traceback
 
 from fastapi import APIRouter, HTTPException
 
@@ -52,18 +51,4 @@ def ask_about_video(request: AskRequest):
 def generate_notes_route(
     request: VideoRequest,
 ):
-    try:
-        return generate_video_notes(
-            request.youtube_url
-        )
-
-    except Exception as e:
-        print("=" * 80)
-        print("UNHANDLED EXCEPTION")
-        traceback.print_exc()
-        print("=" * 80)
-
-        raise HTTPException(
-            status_code=500,
-            detail=str(e)
-        )
+    return generate_video_notes(request.youtube_url)
