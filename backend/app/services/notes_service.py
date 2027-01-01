@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 
 from app.services.transcript_service import (
@@ -47,6 +48,10 @@ def generate_video_notes(youtube_url: str):
 
 def answer_video_question(youtube_url: str, question: str):
     extract_video_id(youtube_url)
+    if os.getenv("USE_AGENT") == "1":
+        from app.services.agent_service import run_agent  # here to avoid a circular import
+        result = run_agent(youtube_url, question)
+        return {"answer": result["answer"], "sources": result["sources"]}
     segments = _cached_segments(youtube_url)
     chunks = make_chunks(segments)
     sources = retrieve_chunks(question, chunks)
