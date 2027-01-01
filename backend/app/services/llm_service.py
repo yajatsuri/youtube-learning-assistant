@@ -22,7 +22,9 @@ llm = ChatOpenAI(
     model=os.getenv("LLM_MODEL", "openrouter/free"),
     api_key=os.getenv("OPENROUTER_API_KEY"),
     base_url="https://openrouter.ai/api/v1",
-    temperature=0.3
+    temperature=0.3,
+    timeout=180,
+    max_retries=0
 )
 
 
