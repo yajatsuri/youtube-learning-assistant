@@ -1,72 +1,12 @@
 export default function Hero() {
   return (
-    <section
-      className="
-      max-w-6xl
-      mx-auto
-      pt-52
-      pb-28
-      px-6
-      text-center
-    "
-    >
-      <div
-        className="
-        inline-flex
-        items-center
-        rounded-full
-        border
-        border-zinc-800
-        bg-zinc-900/70
-        px-5
-        py-2
-        text-sm
-        text-zinc-400
-        mb-10
-      "
-      >
-        ✦ AI Powered Learning Assistant
-      </div>
-
-      <h1
-        className="
-        text-6xl
-        md:text-8xl
-        font-black
-        tracking-[-0.06em]
-        leading-[0.9]
-      "
-      >
-        Understand
-
-        <span
-          className="
-          block
-          bg-gradient-to-b
-          from-white
-          via-zinc-300
-          to-zinc-700
-          bg-clip-text
-          text-transparent
-        "
-        >
-          Faster.
-        </span>
+    <section className="rise max-w-5xl mx-auto px-6 pt-32 pb-10 text-center">
+      <h1 className="text-5xl md:text-7xl font-bold tracking-tight flow pb-2">
+        Find the answer inside any video
       </h1>
-
-      <p
-        className="
-        mt-10
-        max-w-3xl
-        mx-auto
-        text-xl
-        leading-9
-        text-zinc-500
-      "
-      >
-        Turn long YouTube videos into concise summaries,
-        structured notes and interview-ready takeaways
-        powered by AI.
+      <p className="mt-4 max-w-2xl mx-auto text-lg leading-8 text-zinc-300">
+        Get study notes from a YouTube link, or ask a question and jump to
+        the moment it&apos;s discussed.
       </p>
     </section>
   );

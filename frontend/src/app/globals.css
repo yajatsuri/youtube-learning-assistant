@@ -50,3 +50,154 @@ body{
   background:#09090b;
 }
 
+
+/* Deep navy theme: recolours every zinc class in the app */
+@theme {
+  --color-zinc-950: #060b1a;
+  --color-zinc-900: #0d1630;
+  --color-zinc-800: #1d2a4d;
+  --color-zinc-700: #2d3f6e;
+  --color-zinc-600: #46599a;
+  --color-zinc-500: #7586b5;
+  --color-zinc-400: #9aabd4;
+  --color-zinc-300: #cdd8f3;
+  --color-blue-300: #67e8f9;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% -10%, #22d3ee2e, transparent 45%),
+    #040816;
+}
+
+.glass {
+  border: 1px solid #67e8f933;
+  background: #0d1630b3;
+  backdrop-filter: blur(18px);
+}
+
+::-webkit-scrollbar-track {
+  background: #040816;
+}
+
+:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 2px;
+}
+
+.glow {
+  box-shadow: 0 0 60px #22d3ee1f, 0 0 140px #6366f11f;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(#67e8f90d 1px, transparent 1px),
+    linear-gradient(90deg, #67e8f90d 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(black, transparent 80%);
+}
+/* bold theme */
+@theme {
+  --color-zinc-950: #14002e;
+  --color-zinc-900: #22074a;
+  --color-zinc-800: #3b1178;
+  --color-zinc-700: #6b2fc4;
+  --color-zinc-500: #b392f0;
+  --color-zinc-400: #d3bdfc;
+  --color-zinc-300: #f1e8ff;
+  --color-cyan-300: #ffd60a;
+  --color-cyan-200: #ffe866;
+  --color-blue-300: #3cf2d6;
+}
+
+body {
+  background: #0d0021;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 25%, #ff2e8866, transparent 32%),
+    radial-gradient(circle at 80% 20%, #00e5c255, transparent 30%),
+    radial-gradient(circle at 55% 85%, #7b2dff77, transparent 38%);
+  animation: drift 14s ease-in-out infinite alternate;
+}
+
+.glass {
+  border: 2px solid #ff4d9d88;
+  background: #1a0540d9;
+}
+
+.glow {
+  box-shadow: 0 0 50px #ff2e8855, 0 0 120px #7b2dff55;
+}
+
+.flow {
+  background: linear-gradient(90deg, #ffd60a, #ff4d9d, #3cf2d6, #ffd60a);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: flow 6s linear infinite;
+}
+
+.rise {
+  animation: rise 0.7s ease-out both;
+}
+
+.pop {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.pop:hover:enabled {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px #ffd60a88;
+}
+
+.step {
+  background: #ffd60a;
+  animation: light 3s ease-in-out infinite;
+}
+
+.step:nth-child(2) { background: #ff7ab6; }
+.step:nth-child(3) { background: #3cf2d6; }
+.step:nth-child(4) { background: #b99aff; }
+.step:nth-child(5) { background: #ff9f43; }
+
+@keyframes flow { to { background-position: 300% 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes drift { to { transform: translate(6%, -5%) scale(1.1); } }
+@keyframes light {
+  15% { transform: translateY(-10px); box-shadow: 0 14px 34px #ffffff55; }
+  35% { transform: none; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* polish */
+body {
+  font-family: var(--font-body), Arial, sans-serif;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-head), Arial, sans-serif;
+}
+
+.step {
+  animation: none;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.step:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 14px 34px #ffffff55;
+}

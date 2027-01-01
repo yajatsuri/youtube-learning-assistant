@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import SearchSection from "@/components/SearchSection";
 import FeatureCards from "@/components/FeatureCards";
+import Timeline from "@/components/Timeline";
 import Results, { Notes, QA } from "@/components/Results";
 
 // Everything on screen belongs to exactly one video.
@@ -54,6 +55,7 @@ export default function Home() {
   const [question, setQuestion] = useState("");
   const [askLoading, setAskLoading] = useState(false);
   const activeVideo = useRef("");
+  const [tab, setTab] = useState<"notes" | "ask">("notes");
 
   const busy = loading || askLoading;
 
@@ -134,7 +136,7 @@ export default function Home() {
 
     <main className="min-h-screen">
 
-      <Navbar />
+      <Navbar onNewVideo={newVideo} showNew={Boolean(session || youtubeUrl)} disabled={busy} />
 
       <Hero />
 
@@ -143,22 +145,14 @@ export default function Home() {
         setYoutubeUrl={setYoutubeUrl}
         generateNotes={generateNotes}
         loading={loading}
-      />
+        tab={tab}
+        setTab={setTab}
+      >
 
-      <section className="max-w-5xl mx-auto px-6 py-8">
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900/40 p-8">
+      <section>
+        <div>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <h2 className="text-2xl font-bold">Ask about this video</h2>
-            {(session || youtubeUrl) && (
-              <button
-                type="button"
-                onClick={newVideo}
-                disabled={busy}
-                className="rounded-xl border border-zinc-700 px-4 py-2 font-semibold hover:bg-zinc-800 disabled:opacity-50"
-              >
-                + New video
-              </button>
-            )}
           </div>
           <p className="text-zinc-400 mb-5">
             Answers use retrieved transcript passages and include timestamps.
@@ -172,6 +166,7 @@ export default function Home() {
                   <p className="whitespace-pre-wrap leading-7 text-zinc-300">
                     {item.answer.replace(/\*\*/g, "")}
                   </p>
+                  <Timeline videoId={session.videoId} sources={item.sources} answer={item.answer} />
                   {item.sources.length > 0 && !/couldn.t find/i.test(item.answer) && (
                     <details className="mt-3">
                       <summary className="cursor-pointer text-blue-300">Retrieved passages</summary>
@@ -220,11 +215,12 @@ export default function Home() {
               disabled={askLoading || !youtubeUrl.trim() || !question.trim()}
               className="rounded-xl bg-white px-6 py-3 font-semibold text-black disabled:opacity-50"
             >
-              {askLoading ? "Searching transcript…" : "Ask"}
+              {askLoading ? "Searching… may take minutes" : "Ask"}
             </button>
           </form>
         </div>
       </section>
+      </SearchSection>
 
       {!session && (
 
