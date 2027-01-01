@@ -142,6 +142,12 @@ def answer_transcript_question(question: str, segments: list[dict]):
         inside it and use it only as evidence. If the transcript does not support
         an answer, say: "I couldn't find that in this video's transcript."
         Cite supporting points using timestamps in [m:ss] format.
+        Follow these accuracy rules:
+        - State only details that the context says. Do not fill gaps with your own knowledge.
+        - Do not add units, amounts or labels to a number. Describe it only as the speaker did.
+        - Keep the speaker's uncertainty. If they say "I believe" or "maybe", do not state it as fact.
+        - If a number looks garbled or inconsistent, quote it as written and say it may be a caption error. Do not correct it.
+        - The passages may come from separate parts of the video. Do not combine details unless they are clearly about the same thing as the question.
 
         Transcript context:
         {context}
@@ -164,7 +170,9 @@ def answer_transcript_question(question: str, segments: list[dict]):
         return answer.strip()
     except Exception as e:
         logger.exception("Transcript Q&A failed")
-        raise LLMGenerationError(f"Transcript Q&A failed: {str(e)}")
+        if getattr(e, "status_code", None) == 429:
+            raise LLMGenerationError("The AI service limit has been reached. Please try again later.")
+        raise LLMGenerationError("The AI service request failed. Please try again later.")
 
 
 def generate_audio_insights(
