@@ -66,6 +66,7 @@ def get_transcript(youtube_url: str, with_timestamps: bool = False):
             },
             params={
                 "url": youtube_url,
+                "lang": "en",
                 # Supadata returns timestamped segment objects when text=false.
                 # Keep plain text as the default for the existing summary flow.
                 "text": "false" if with_timestamps else "true"
